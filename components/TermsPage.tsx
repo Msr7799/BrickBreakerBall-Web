@@ -17,7 +17,7 @@ const terms: Record<Lang, Terms> = {
     effective: "Effective date: November 8, 2026",
     sections: [
       { title: "1. The service and acceptance", paragraphs: [
-        "Brick Breaker Ball is a game published under the Forge Pulse Games brand. These terms apply to the Android game and to the informational website at bricks-breaker-ball.vercel.app, including the browser gameplay preview and stage editor.",
+        "Brick Breaker Ball is a game published under the Forge Pulse Games brand. These terms apply to the Android game and to the informational website at www.brickbreakerball.com, including the browser gameplay preview and stage editor.",
         "By accessing or using the game or website, you agree to these terms. If you do not agree, please do not use the service."
       ] },
       { title: "2. Age and permitted use", paragraphs: [
@@ -69,7 +69,7 @@ const terms: Record<Lang, Terms> = {
     effective: "تاريخ السريان: 8 نوفمبر 2026",
     sections: [
       { title: "1. الخدمة والموافقة", paragraphs: [
-        "Brick Breaker Ball لعبة تُنشر تحت علامة Forge Pulse Games. تشمل هذه الشروط لعبة أندرويد وموقعها التعريفي bricks-breaker-ball.vercel.app، بما فيه تجربة اللعب في المتصفح ومحرّر المراحل.",
+        "Brick Breaker Ball لعبة تُنشر تحت علامة Forge Pulse Games. تشمل هذه الشروط لعبة أندرويد وموقعها التعريفي www.brickbreakerball.com، بما فيه تجربة اللعب في المتصفح ومحرّر المراحل.",
         "باستخدام اللعبة أو الموقع فإنك توافق على هذه الشروط. إذا لم توافق عليها، يُرجى عدم استخدام الخدمة."
       ] },
       { title: "2. العمر والاستخدام المشروع", paragraphs: [
