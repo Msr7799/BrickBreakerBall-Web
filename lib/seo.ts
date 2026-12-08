@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://bricks-breaker-ball.vercel.app";
+export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://www.brickbreakerball.com";
 export const SITE_NAME = "Brick Breaker Ball";
 export const DEFAULT_DESCRIPTION =
   "Discover Brick Breaker Ball for Android: aim volleys through 90 stages across nine worlds and face a boss at the end of each world.";

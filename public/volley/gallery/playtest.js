@@ -12,12 +12,13 @@ function syncBallControls(resetBalls = true) {
   const level = Math.max(1, Math.trunc(Number($("play-level").value) || 1));
   if (resetBalls) $("play-balls").value = 10 + Math.min(Math.floor(level / 10), 10);
   $("play-hit").value = Math.floor(1 * (1 + Math.floor(level / 10) * 10 / 100));
-  $("play-pattern").disabled = true;
-  $("play-pattern").value = "straight";
+  const experimental = $("experimental-abilities").checked;
+  $("play-pattern").disabled = !experimental;
+  if (!experimental) $("play-pattern").value = "straight";
   const count = Number($("play-balls").value);
   $("play-ball-preview").replaceChildren(ballSpriteNode(ball, 30, 30, 25));
   $("play-ball-stats").textContent =
-    `Player level ${level} | ${count} balls | ${$("play-hit").value} damage / hit | No Orbs | Cosmetic ball`;
+    `Level ${level} · ${count} balls · ${$("play-hit").value} hit · No ORBs · ${experimental ? "EXPERIMENTAL Shotgun / no Android parity" : "Reference combat / cosmetic ball"}${experimental ? " · " + (ball.profile?.kind || "normal") : ""}`;
 }
 const playtest = {
   active: false,
@@ -42,6 +43,7 @@ const playtest = {
       radius: Number($("play-radius").value),
       profile: this.chosen.profile,
       shotgun: $("play-pattern").value === "shotgun",
+      experimental: $("experimental-abilities").checked,
     });
     $("view").value = "wave";
     $("descent").value = 0;
@@ -54,6 +56,9 @@ const playtest = {
       "play-hit",
       "play-level",
       "play-radius",
+      "play-pattern",
+      "experimental-abilities",
+      "enhanced-bricks",
     ])
       $(id).disabled = true;
     for (const id of [
@@ -88,6 +93,9 @@ const playtest = {
       "play-hit",
       "play-level",
       "play-radius",
+      "play-pattern",
+      "experimental-abilities",
+      "enhanced-bricks",
     ])
       $(id).disabled = false;
     for (const id of [
@@ -142,6 +150,8 @@ const playtest = {
       (state.phase === "descending" ? (state.descentTime / 0.4) * 80 : 0);
     $("descent-label").textContent =
       `${state.turn - 1} completed turns / ${Math.round(descent)} units`;
+    // Reveal brown edges live when the supporting grass below is destroyed.
+    if (window.GrassSeams) window.GrassSeams.syncLive(this.nodes, state.bricks);
     for (const b of state.bricks) {
       const entry = this.nodes.get(b.id);
       if (!entry) continue;
@@ -155,6 +165,30 @@ const playtest = {
         entry.hp.textContent = hpText(b.health);
         entry.health = b.health;
         window.stageCamera.fitLabel(entry.hp);
+      }
+      // Exact recovered source timings, derived from the actual sourceScene.
+      const spikes = entry.node.querySelector(".rpg-spike-tines");
+      if (spikes) {
+        const strength = window.RpgSourceEffects.spikeVisualStrength(b.spikeCooldown, state.elapsed);
+        spikes.style.opacity = String(strength);
+        spikes.setAttribute("transform", `translate(0 ${(1 - strength) * b.h * .35})`);
+      }
+      const vortex = entry.node.querySelector(".rpg-vortex-rings");
+      if (vortex) {
+        const active = window.RpgSourceEffects.vortexActive(b.sourceScene, state.elapsed);
+        vortex.style.opacity = active ? "1" : ".12";
+        vortex.setAttribute("data-active", String(active));
+      }
+      const gate = entry.node.querySelector(".rpg-alt-shutters");
+      if (gate) {
+        const open = state.turn % 2 === 1;
+        const panels = [gate.querySelector(".rpg-alt-left"),gate.querySelector(".rpg-alt-right")];
+        panels.forEach((panel,index)=>{
+          if (!panel) return;
+          panel.style.transform = `translateX(${open ? (index ? 1 : -1) * b.w * .30 : 0}px)`;
+          panel.style.opacity = open ? ".30" : ".94";
+        });
+        gate.setAttribute("data-gate-open",String(open));
       }
       const shield = entry.node.querySelector(".boss-shield");
       if (shield) shield.style.display = state.remainingGuards > 0 ? "" : "none";
@@ -181,7 +215,10 @@ const playtest = {
         this.ballNodes.set(b.id, node);
         this.ballLayer.append(node);
       }
-      node.setAttribute("transform", `translate(${b.x} ${1720 - b.y})`);
+      const drained = b.vortexRemaining > 0;
+      const scale = drained ? Math.max(.1,b.vortexRemaining / window.RpgSourceEffects.VORTEX_ABSORB) : 1;
+      node.setAttribute("transform", `translate(${b.x} ${1720 - b.y}) scale(${scale})`);
+      node.style.opacity = drained ? String(.2 + .8 * scale) : "1";
       node.setAttribute("data-fire", String(b.fire));
     }
     for (const [id, node] of this.ballNodes)
